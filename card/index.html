@@ -21,60 +21,83 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Sans+Devanagari:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../css/styles.css" />
 </head>
 <body>
-  <div class="bg-hearts" aria-hidden="true">
-    <span class="bg-heart">♥</span>
-    <span class="bg-heart">♡</span>
-    <span class="bg-heart">♥</span>
-    <span class="bg-heart">♡</span>
-    <span class="bg-heart">♥</span>
+  <!-- Magical floating dust & glowing hearts backdrop -->
+  <div class="ambient-particles" aria-hidden="true">
+    <span class="particle particle--dust" style="left:7%;--size:4px;--dur:12s;--delay:0s;--drift:18px;"></span>
+    <span class="particle particle--heart" style="left:15%;--size:14px;--dur:16s;--delay:1.2s;--drift:-22px;">♥</span>
+    <span class="particle particle--dust" style="left:26%;--size:3px;--dur:14s;--delay:2.7s;--drift:24px;"></span>
+    <span class="particle particle--dust" style="left:38%;--size:5px;--dur:18s;--delay:0.8s;--drift:-18px;"></span>
+    <span class="particle particle--heart" style="left:50%;--size:12px;--dur:15s;--delay:3.8s;--drift:20px;">♡</span>
+    <span class="particle particle--dust" style="left:62%;--size:4px;--dur:13s;--delay:1.9s;--drift:-20px;"></span>
+    <span class="particle particle--heart" style="left:74%;--size:15px;--dur:17s;--delay:0.5s;--drift:16px;">♥</span>
+    <span class="particle particle--dust" style="left:84%;--size:3px;--dur:11s;--delay:4.6s;--drift:-24px;"></span>
+    <span class="particle particle--dust" style="left:92%;--size:5px;--dur:16s;--delay:2.4s;--drift:14px;"></span>
+    <span class="particle particle--heart" style="left:95%;--size:12px;--dur:19s;--delay:5.5s;--drift:-16px;">♥</span>
   </div>
+
+  <!-- Falling rose petals & floating hearts burst layer -->
+  <div id="celebrationLayer" class="celebration-layer" aria-hidden="true"></div>
 
   <main class="viewer-shell">
     <!-- Loading state -->
     <section id="loadingState" class="viewer-state">
-      <div style="font-size: 2rem;">💌</div>
-      <h2>Opening your card...</h2>
-      <p>Just a moment while we unwrap your Valentine's surprise.</p>
+      <div style="font-size: 2.2rem;">💌</div>
+      <h2>Unsealing your letter...</h2>
+      <p>Just a moment while we prepare your Valentine's surprise.</p>
     </section>
 
     <!-- Error / Not found state -->
     <section id="errorState" class="viewer-state hidden">
-      <div style="font-size: 2rem;">💔</div>
+      <div style="font-size: 2.2rem;">💔</div>
       <h2>Card Not Found</h2>
       <p id="errorStateText">This card link may be invalid or expired.</p>
       <a class="viewer-create-link" href="../">Create Your Own Card ❤️</a>
     </section>
 
-    <!-- Tap-to-Open Gate (Paid music cards only — required for iOS Safari / Android Chrome autoplay) -->
+    <!-- Sealed Letter Gate (Paid music cards only — required for iOS Safari / Android Chrome autoplay) -->
     <section id="tapGate" class="tap-gate hidden" aria-live="polite">
-      <div class="tap-envelope-seal" aria-hidden="true">❤️</div>
+      <div class="envelope-flap-lines" aria-hidden="true"></div>
+      <div class="wax-seal-wrap" aria-hidden="true">
+        <div class="wax-seal-aura"></div>
+        <div class="tap-envelope-seal">❤️</div>
+      </div>
+      <p class="tap-gate-kicker">Private Valentine Edition</p>
       <h1 id="tapGateTitle">A Valentine's Card For You</h1>
-      <p>Tap below to unwrap your personalized card with music.</p>
+      <p class="tap-gate-sub">Sealed with love &amp; a personal melody. Tap below to break the seal and read your letter.</p>
       <button id="tapOpenBtn" type="button" class="tap-open-btn">Tap to Open ❤️</button>
     </section>
 
-    <!-- Loaded Card -->
+    <!-- Loaded 3D Glass Card -->
     <article id="cardView" class="valentine-card hidden">
-      <!-- Music bar (only shown on paid music cards after Tap-to-Open) -->
+      <!-- Equalizer Music Bar (only shown on paid music cards after Tap-to-Open) -->
       <div id="musicBar" class="music-bar hidden">
-        <span id="musicTrackLabel" class="music-track-label">🎵 Playing music</span>
+        <div class="music-meta-wrap">
+          <div id="eqBars" class="eq-bars" aria-hidden="true">
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+          </div>
+          <span id="musicTrackLabel" class="music-track-label">Playing music</span>
+        </div>
         <button id="musicToggleBtn" type="button" class="music-toggle-btn">⏸ Pause</button>
       </div>
 
-      <div class="card-top-ribbon">❤️ Happy Valentine's Day</div>
+      <div class="card-top-ribbon">✦ Happy Valentine's Day ✦</div>
 
       <div class="card-photo-wrap">
         <img id="cardPhoto" src="" alt="Partner memory photo" />
+        <div class="card-photo-caption">A moment I treasure ♥</div>
       </div>
 
       <h1 id="cardDear" class="card-dear"></h1>
       <div class="card-divider" aria-hidden="true"></div>
       <p id="cardMessage" class="card-message"></p>
-      <p class="card-signoff">With all my love ♥</p>
+      <p class="card-signoff">Forever yours ♥</p>
 
       <!-- Watermark (visible on free/unpaid cards; hidden on paid cards) -->
       <footer id="cardWatermark" class="card-watermark">
@@ -84,7 +107,7 @@
     </article>
 
     <div id="viewerFooterCta" class="viewer-cta-row hidden">
-      <a class="viewer-create-link" href="../">✨ Make one for your partner</a>
+      <a class="viewer-create-link" href="../">✨ Craft one for your partner</a>
     </div>
 
     <!-- Audio element is mounted dynamically ONLY on Tap-to-Open for paid cards -->

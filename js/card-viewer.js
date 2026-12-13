@@ -1,6 +1,6 @@
 // Card viewer logic for Free & Paid (₹49) Flows
 // - Free / unpaid (!is_paid): NO <audio> element, watermark visible, immediate card reveal
-// - Paid (is_paid === true): watermark hidden; if selected_track exists, shows Tap-to-Open gate
+// - Paid (is_paid === true): watermark hidden; if selected_track exists, shows sealed Tap-to-Open gate
 //   and creates/plays <audio> synchronously inside user tap handler (iOS Safari & Android Chrome safe).
 (function () {
   const api = window.ValentineAPI;
@@ -16,6 +16,7 @@
 
   const cardView = document.getElementById('cardView');
   const musicBar = document.getElementById('musicBar');
+  const eqBars = document.getElementById('eqBars');
   const musicTrackLabel = document.getElementById('musicTrackLabel');
   const musicToggleBtn = document.getElementById('musicToggleBtn');
   const cardPhoto = document.getElementById('cardPhoto');
@@ -24,6 +25,7 @@
   const cardWatermark = document.getElementById('cardWatermark');
   const watermarkText = document.getElementById('watermarkText');
   const viewerFooterCta = document.getElementById('viewerFooterCta');
+  const celebrationLayer = document.getElementById('celebrationLayer');
   const audioMount = document.getElementById('audioMount');
 
   let activeAudio = null;
@@ -36,20 +38,59 @@
     errorState.classList.remove('hidden');
   }
 
-  function revealCard() {
+  function spawnCelebrationPetals() {
+    if (!celebrationLayer) return;
+    celebrationLayer.innerHTML = '';
+    const count = 24;
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('span');
+      const isHeart = i % 3 === 0;
+      el.className = `petal ${isHeart ? 'petal--heart' : 'petal--rose'}`;
+      if (isHeart) el.textContent = i % 6 === 0 ? '♥' : '♡';
+
+      const left = Math.round((i / count) * 96 + Math.random() * 4);
+      const dur = (5.2 + Math.random() * 3.4).toFixed(2);
+      const delay = (Math.random() * 1.4).toFixed(2);
+      const sway = Math.round((Math.random() - 0.5) * 110);
+      const spin = Math.round(180 + Math.random() * 320);
+
+      el.style.left = `${left}%`;
+      el.style.setProperty('--fall-dur', `${dur}s`);
+      el.style.setProperty('--fall-delay', `${delay}s`);
+      el.style.setProperty('--sway', `${sway}px`);
+      el.style.setProperty('--spin', `${spin}deg`);
+      if (isHeart) {
+        el.style.setProperty('--w', `${12 + Math.round(Math.random() * 8)}px`);
+      } else {
+        el.style.setProperty('--w', `${10 + Math.round(Math.random() * 6)}px`);
+        el.style.setProperty('--h', `${14 + Math.round(Math.random() * 7)}px`);
+      }
+      frag.appendChild(el);
+    }
+    celebrationLayer.appendChild(frag);
+  }
+
+  function revealCard(withCelebration) {
     loadingState.classList.add('hidden');
     tapGate.classList.add('hidden');
     cardView.classList.remove('hidden');
     viewerFooterCta.classList.remove('hidden');
+    if (withCelebration) {
+      spawnCelebrationPetals();
+    }
   }
 
   function updateMusicButton(isPlaying) {
     musicToggleBtn.textContent = isPlaying ? '⏸ Pause' : '▶ Play';
     musicToggleBtn.setAttribute('aria-pressed', String(isPlaying));
+    if (eqBars) {
+      eqBars.classList.toggle('paused', !isPlaying);
+    }
   }
 
   function setupPaidAudioGate(card, track) {
-    tapGateTitle.textContent = `Dear ${card.partner_name}, a Valentine's surprise awaits ❤️`;
+    tapGateTitle.textContent = `For ${card.partner_name}`;
     loadingState.classList.add('hidden');
     tapGate.classList.remove('hidden');
 
@@ -69,12 +110,12 @@
         audio.addEventListener('play', () => updateMusicButton(true));
         audio.addEventListener('pause', () => updateMusicButton(false));
         audio.addEventListener('error', () => {
-          musicTrackLabel.textContent = `🎵 ${track.title} (audio unavailable)`;
+          musicTrackLabel.textContent = `${track.title} (audio unavailable)`;
           updateMusicButton(false);
         });
       }
 
-      musicTrackLabel.textContent = `🎵 ${track.title}`;
+      musicTrackLabel.textContent = track.title;
       musicBar.classList.remove('hidden');
 
       try {
@@ -90,7 +131,7 @@
         updateMusicButton(false);
       }
 
-      revealCard();
+      revealCard(true);
     }, { once: true });
 
     musicToggleBtn.addEventListener('click', () => {
@@ -136,7 +177,7 @@
       if (!card.is_paid) {
         cardWatermark.classList.remove('hidden');
         musicBar.classList.add('hidden');
-        revealCard();
+        revealCard(false);
         return;
       }
 
@@ -148,7 +189,7 @@
         setupPaidAudioGate(card, track);
       } else {
         musicBar.classList.add('hidden');
-        revealCard();
+        revealCard(true);
       }
     } catch (err) {
       showError(err && err.message ? err.message : 'Failed to load this Valentine card.');

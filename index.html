@@ -3,31 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Valentine's Day Digital Card Maker</title>
-  <meta name="description" content="Create a personalized Valentine's Day digital card with your partner's photo, romantic Hindi or English love message, and optional background music." />
+  <title>Valentine's Day Digital Card Studio</title>
+  <meta name="description" content="Create a luxury Valentine's Day digital love card with your partner's photo, romantic Hindi or English message, and optional background music." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Create a Valentine's Day Digital Card ❤️" />
   <meta property="og:description" content="Add your partner's name, upload a photo, choose from 100+ romantic Hindi & English messages, and share a special link." />
   <meta property="og:image" content="./assets/images/og-default.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Sans+Devanagari:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body>
-  <div class="bg-hearts" aria-hidden="true">
-    <span class="bg-heart">♥</span>
-    <span class="bg-heart">♡</span>
-    <span class="bg-heart">♥</span>
-    <span class="bg-heart">♡</span>
-    <span class="bg-heart">♥</span>
+  <!-- Magical floating dust & glowing hearts backdrop -->
+  <div class="ambient-particles" aria-hidden="true">
+    <span class="particle particle--dust" style="left:8%;--size:4px;--dur:12s;--delay:0s;--drift:18px;"></span>
+    <span class="particle particle--heart" style="left:14%;--size:13px;--dur:16s;--delay:1.5s;--drift:-22px;">♥</span>
+    <span class="particle particle--dust" style="left:25%;--size:3px;--dur:14s;--delay:3s;--drift:26px;"></span>
+    <span class="particle particle--dust" style="left:36%;--size:5px;--dur:18s;--delay:0.8s;--drift:-18px;"></span>
+    <span class="particle particle--heart" style="left:48%;--size:11px;--dur:15s;--delay:4.2s;--drift:24px;">♡</span>
+    <span class="particle particle--dust" style="left:60%;--size:4px;--dur:13s;--delay:2.1s;--drift:-20px;"></span>
+    <span class="particle particle--heart" style="left:72%;--size:15px;--dur:17s;--delay:0.4s;--drift:16px;">♥</span>
+    <span class="particle particle--dust" style="left:82%;--size:3px;--dur:11s;--delay:5s;--drift:-24px;"></span>
+    <span class="particle particle--dust" style="left:90%;--size:5px;--dur:16s;--delay:2.8s;--drift:14px;"></span>
+    <span class="particle particle--heart" style="left:94%;--size:12px;--dur:19s;--delay:6.5s;--drift:-16px;">♥</span>
   </div>
 
   <main class="app-shell">
     <header class="hero">
-      <div class="hero-pill">❤️ Valentine's Digital Card</div>
-      <h1>Make Someone Feel Deeply Loved</h1>
-      <p>Create a shareable Valentine card in 30 seconds—personal photo, romantic Hindi or English message, and optional music.</p>
+      <div class="hero-pill">✦ Luxury Valentine Atelier</div>
+      <h1>Craft a Love Letter They'll Keep Forever</h1>
+      <p>Pair a cherished photo with heartfelt Hindi or English words and an unforgettable musical reveal.</p>
     </header>
 
     <div id="setupNotice" class="notice-banner hidden">
@@ -77,7 +83,7 @@
           />
           <div class="upload-icon">📸</div>
           <span class="upload-label-main">Upload your partner image</span>
-          <span class="upload-label-sub">Tap to choose a photo (JPG, PNG, WebP, GIF)</span>
+          <span class="upload-label-sub">Tap to frame a favorite memory (JPG, PNG, WebP, GIF)</span>
         </label>
 
         <div id="photoPreviewBox" class="photo-preview-box">
@@ -122,17 +128,17 @@
         <div id="messageGrid" class="message-grid" role="listbox" aria-label="Romantic messages list"></div>
 
         <div id="selectedMessagePreview" class="selected-preview hidden">
-          <strong>Selected Message</strong>
+          <strong>Selected Love Note</strong>
           <span id="selectedMessageText"></span>
         </div>
       </section>
 
-      <!-- Step 4: Card Tier & Background Music -->
+      <!-- Step 4: Card Tier & Glass Song Cards -->
       <section class="panel">
         <div class="step-header">
           <div class="step-title-wrap">
             <span class="step-badge">4</span>
-            <h2 class="step-title">Background Music</h2>
+            <h2 class="step-title">Soundtrack &amp; Gift Tier</h2>
           </div>
           <span class="step-meta">Optional • ₹49</span>
         </div>
@@ -140,18 +146,18 @@
         <div class="tier-toggle-grid" role="radiogroup" aria-label="Choose card tier">
           <button type="button" id="tierFreeBtn" class="tier-option active" data-tier="free" aria-pressed="true">
             <div class="tier-option-top">
-              <span class="tier-name">Free Card</span>
+              <span class="tier-name">Classic Free</span>
               <span class="tier-price">₹0</span>
             </div>
-            <p class="tier-desc">Photo &amp; love message, no music, small watermark.</p>
+            <p class="tier-desc">Framed photo &amp; message, no music, small watermark.</p>
           </button>
 
           <button type="button" id="tierPaidBtn" class="tier-option" data-tier="paid" aria-pressed="false">
             <div class="tier-option-top">
-              <span class="tier-name">Music Card</span>
+              <span class="tier-name">Musical Seal</span>
               <span class="tier-price">₹49</span>
             </div>
-            <p class="tier-desc">Romantic music + Tap-to-Open surprise, no watermark.</p>
+            <p class="tier-desc">Wax-seal reveal, romantic soundtrack &amp; no watermark.</p>
           </button>
         </div>
 
@@ -181,11 +187,11 @@
         <button id="copyLinkBtn" type="button" class="btn-copy">Copy</button>
       </div>
 
-      <!-- Paid Unlock Panel (shown when user chose a music track) -->
+      <!-- Paid Unlock Panel -->
       <div id="paidUnlockBox" class="paid-unlock-box hidden">
-        <h3>🎵 Unlock Music &amp; Remove Watermark</h3>
+        <h3>✦ Unlock Music &amp; Remove Watermark</h3>
         <p>
-          Your card is saved with <strong id="selectedTrackLabel"></strong>. Complete the ₹49 payment using your Card Reference ID below—once verified, this exact link unlocks music automatically.
+          Your letter is sealed with <strong id="selectedTrackLabel"></strong>. Complete the ₹49 payment using your Card Reference ID below—once verified, this exact link unlocks music automatically.
         </p>
         <div class="ref-id-row">
           <span>Card Ref ID: <code id="cardRefIdCode" class="ref-id-code"></code></span>
