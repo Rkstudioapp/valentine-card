@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Valentine's Day Digital Card Maker</title>
+  <meta name="description" content="Create a personalized Valentine's Day digital card with your partner's photo, romantic Hindi or English love message, and optional background music." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Create a Valentine's Day Digital Card ❤️" />
+  <meta property="og:description" content="Add your partner's name, upload a photo, choose from 100+ romantic Hindi & English messages, and share a special link." />
+  <meta property="og:image" content="./assets/images/og-default.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="bg-hearts" aria-hidden="true">
+    <span class="bg-heart">♥</span>
+    <span class="bg-heart">♡</span>
+    <span class="bg-heart">♥</span>
+    <span class="bg-heart">♡</span>
+    <span class="bg-heart">♥</span>
+  </div>
+
+  <main class="app-shell">
+    <header class="hero">
+      <div class="hero-pill">❤️ Valentine's Digital Card</div>
+      <h1>Make Someone Feel Deeply Loved</h1>
+      <p>Create a shareable Valentine card in 30 seconds—personal photo, romantic Hindi or English message, and optional music.</p>
+    </header>
+
+    <div id="setupNotice" class="notice-banner hidden">
+      <strong>Setup Pending:</strong> Add your Supabase URL &amp; anon key in <code>frontend/js/config.js</code> for cross-device links and Paid Music Cards (₹49). Free cards can still be previewed locally in this browser.
+    </div>
+
+    <form id="cardCreatorForm" novalidate>
+      <!-- Step 1: Partner Name -->
+      <section class="panel">
+        <div class="step-header">
+          <div class="step-title-wrap">
+            <span class="step-badge">1</span>
+            <h2 class="step-title">Partner's Name</h2>
+          </div>
+          <span class="step-meta">Required</span>
+        </div>
+        <div class="dear-input-group">
+          <span class="dear-prefix">Dear</span>
+          <input
+            id="partnerNameInput"
+            class="text-input"
+            type="text"
+            maxlength="80"
+            placeholder="Enter partner's name"
+            autocomplete="off"
+            required
+          />
+        </div>
+      </section>
+
+      <!-- Step 2: Single Photo Upload -->
+      <section class="panel">
+        <div class="step-header">
+          <div class="step-title-wrap">
+            <span class="step-badge">2</span>
+            <h2 class="step-title">Upload your partner image</h2>
+          </div>
+          <span class="step-meta">1 photo • Max 5 MB</span>
+        </div>
+
+        <label id="uploadDropzone" class="upload-dropzone" for="partnerPhotoInput">
+          <input
+            id="partnerPhotoInput"
+            class="upload-input"
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+          />
+          <div class="upload-icon">📸</div>
+          <span class="upload-label-main">Upload your partner image</span>
+          <span class="upload-label-sub">Tap to choose a photo (JPG, PNG, WebP, GIF)</span>
+        </label>
+
+        <div id="photoPreviewBox" class="photo-preview-box">
+          <div class="photo-preview-frame">
+            <img id="photoPreviewImg" src="" alt="Partner photo preview" />
+          </div>
+          <div class="photo-actions">
+            <button id="changePhotoBtn" type="button" class="btn-secondary">Change Photo</button>
+            <button id="removePhotoBtn" type="button" class="btn-secondary">Remove</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 3: 100+ Preset Romantic Messages -->
+      <section class="panel">
+        <div class="step-header">
+          <div class="step-title-wrap">
+            <span class="step-badge">3</span>
+            <h2 class="step-title">Pick a Love Message</h2>
+          </div>
+          <span id="messageCountBadge" class="step-meta">108 messages</span>
+        </div>
+
+        <div class="filter-row" role="tablist" aria-label="Filter messages by language">
+          <button type="button" class="chip-btn active" data-lang="all">All</button>
+          <button type="button" class="chip-btn" data-lang="en">English</button>
+          <button type="button" class="chip-btn" data-lang="hi">हिंदी</button>
+          <button type="button" class="chip-btn" data-lang="hg">Hinglish</button>
+        </div>
+
+        <div class="search-surprise-row">
+          <input
+            id="messageSearchInput"
+            class="search-input"
+            type="search"
+            placeholder="Search messages (e.g. smile, sukoon, forever)..."
+            aria-label="Search love messages"
+          />
+          <button id="surpriseMeBtn" type="button" class="btn-surprise">✨ Surprise Me</button>
+        </div>
+
+        <div id="messageGrid" class="message-grid" role="listbox" aria-label="Romantic messages list"></div>
+
+        <div id="selectedMessagePreview" class="selected-preview hidden">
+          <strong>Selected Message</strong>
+          <span id="selectedMessageText"></span>
+        </div>
+      </section>
+
+      <!-- Step 4: Card Tier & Background Music -->
+      <section class="panel">
+        <div class="step-header">
+          <div class="step-title-wrap">
+            <span class="step-badge">4</span>
+            <h2 class="step-title">Background Music</h2>
+          </div>
+          <span class="step-meta">Optional • ₹49</span>
+        </div>
+
+        <div class="tier-toggle-grid" role="radiogroup" aria-label="Choose card tier">
+          <button type="button" id="tierFreeBtn" class="tier-option active" data-tier="free" aria-pressed="true">
+            <div class="tier-option-top">
+              <span class="tier-name">Free Card</span>
+              <span class="tier-price">₹0</span>
+            </div>
+            <p class="tier-desc">Photo &amp; love message, no music, small watermark.</p>
+          </button>
+
+          <button type="button" id="tierPaidBtn" class="tier-option" data-tier="paid" aria-pressed="false">
+            <div class="tier-option-top">
+              <span class="tier-name">Music Card</span>
+              <span class="tier-price">₹49</span>
+            </div>
+            <p class="tier-desc">Romantic music + Tap-to-Open surprise, no watermark.</p>
+          </button>
+        </div>
+
+        <div id="musicSelectorWrap" class="hidden">
+          <div id="trackList" class="track-list" role="radiogroup" aria-label="Select romantic track"></div>
+          <div id="paidSupabaseHint" class="paid-supabase-hint hidden">
+            Add your Supabase URL &amp; anon key in <code>frontend/js/config.js</code> before creating Paid Music Cards.
+          </div>
+        </div>
+      </section>
+
+      <div id="formError" class="form-error" role="alert"></div>
+
+      <button id="generateCardBtn" type="submit" class="btn-primary">
+        Generate Free Card ❤️
+      </button>
+    </form>
+
+    <!-- Generated Link Result -->
+    <section id="resultPanel" class="panel result-panel" aria-live="polite">
+      <div class="result-icon">💌</div>
+      <h2 id="resultHeading">Your Valentine Card is Ready!</h2>
+      <p id="resultSubtitle">Share this private link with <strong id="resultPartnerName"></strong>.</p>
+
+      <div class="share-url-box">
+        <input id="shareUrlInput" class="share-url-input" type="text" readonly aria-label="Generated card link" />
+        <button id="copyLinkBtn" type="button" class="btn-copy">Copy</button>
+      </div>
+
+      <!-- Paid Unlock Panel (shown when user chose a music track) -->
+      <div id="paidUnlockBox" class="paid-unlock-box hidden">
+        <h3>🎵 Unlock Music &amp; Remove Watermark</h3>
+        <p>
+          Your card is saved with <strong id="selectedTrackLabel"></strong>. Complete the ₹49 payment using your Card Reference ID below—once verified, this exact link unlocks music automatically.
+        </p>
+        <div class="ref-id-row">
+          <span>Card Ref ID: <code id="cardRefIdCode" class="ref-id-code"></code></span>
+          <button id="copyRefIdBtn" type="button" class="btn-copy">Copy ID</button>
+        </div>
+        <a
+          id="razorpayUnlockBtn"
+          class="btn-unlock"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Unlock Music ₹49 →
+        </a>
+      </div>
+
+      <div class="result-actions">
+        <a id="whatsappShareBtn" class="btn-whatsapp" href="#" target="_blank" rel="noopener noreferrer">
+          Share on WhatsApp
+        </a>
+        <a id="openCardBtn" class="btn-secondary" href="#" target="_blank" rel="noopener noreferrer">
+          Open Card
+        </a>
+      </div>
+
+      <button id="createAnotherBtn" type="button" class="text-link-btn">
+        + Create another card
+      </button>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./js/config.js"></script>
+  <script src="./js/messages.js"></script>
+  <script src="./js/supabase-client.js"></script>
+  <script src="./js/creator.js"></script>
+</body>
+</html>
