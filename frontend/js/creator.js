@@ -54,8 +54,59 @@
     selectedMessage: null,
     tier: 'free', // 'free' | 'paid'
     selectedTrackId: tracks.length ? tracks[0].id : null,
+    previewingTrackId: null,
     isSubmitting: false,
   };
+
+  let previewAudio = null;
+
+  function stopTrackPreview() {
+    if (previewAudio) {
+      previewAudio.pause();
+      previewAudio.currentTime = 0;
+      previewAudio = null;
+    }
+    state.previewingTrackId = null;
+  }
+
+  function toggleTrackPreview(track) {
+    if (state.previewingTrackId === track.id && previewAudio) {
+      stopTrackPreview();
+      renderTrackList();
+      return;
+    }
+
+    stopTrackPreview();
+    state.selectedTrackId = track.id;
+    state.previewingTrackId = track.id;
+
+    try {
+      const audio = new Audio(`./assets/audio/${track.file}`);
+      audio.addEventListener('ended', () => {
+        if (state.previewingTrackId === track.id) {
+          stopTrackPreview();
+          renderTrackList();
+        }
+      });
+      audio.addEventListener('error', () => {
+        if (state.previewingTrackId === track.id) {
+          stopTrackPreview();
+          renderTrackList();
+        }
+      });
+      previewAudio = audio;
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          stopTrackPreview();
+          renderTrackList();
+        });
+      }
+    } catch {
+      stopTrackPreview();
+    }
+    renderTrackList();
+  }
 
   if (api && !api.isSupabaseConfigured() && setupNotice) {
     setupNotice.classList.remove('hidden');
@@ -96,6 +147,9 @@
     if (paidSupabaseHint && api) {
       paidSupabaseHint.classList.toggle('hidden', !isPaid || api.isSupabaseConfigured());
     }
+    if (!isPaid) {
+      stopTrackPreview();
+    }
     if (isPaid && !state.selectedTrackId && tracks.length) {
       state.selectedTrackId = tracks[0].id;
     }
@@ -109,23 +163,34 @@
     trackList.innerHTML = '';
     const frag = document.createDocumentFragment();
     tracks.forEach((track) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
+      const card = document.createElement('div');
       const isSelected = state.selectedTrackId === track.id;
-      btn.className = `track-card${isSelected ? ' selected' : ''}`;
-      btn.setAttribute('role', 'radio');
-      btn.setAttribute('aria-checked', String(isSelected));
+      const isPreviewing = state.previewingTrackId === track.id;
+      card.className = `track-card${isSelected ? ' selected' : ''}`;
+      card.setAttribute('role', 'radio');
+      card.setAttribute('aria-checked', String(isSelected));
+      card.setAttribute('tabindex', '0');
+
+      const playBtn = document.createElement('button');
+      playBtn.type = 'button';
+      playBtn.className = `track-play-btn${isPreviewing ? ' playing' : ''}`;
+      playBtn.setAttribute('aria-label', `${isPreviewing ? 'Pause' : 'Preview'} ${track.title}`);
+      playBtn.textContent = isPreviewing ? '⏸' : '▶';
+      playBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleTrackPreview(track);
+      });
 
       const info = document.createElement('div');
       info.className = 'track-info';
 
       const title = document.createElement('span');
       title.className = 'track-title';
-      title.textContent = `🎵 ${track.title}`;
+      title.textContent = track.title;
 
       const sub = document.createElement('span');
       sub.className = 'track-sub';
-      sub.textContent = track.subtitle;
+      sub.textContent = isPreviewing ? 'Playing preview...' : track.subtitle;
 
       info.appendChild(title);
       info.appendChild(sub);
@@ -134,14 +199,23 @@
       radio.className = 'track-radio';
       radio.textContent = isSelected ? '✓' : '';
 
-      btn.appendChild(info);
-      btn.appendChild(radio);
-      btn.addEventListener('click', () => {
+      card.appendChild(playBtn);
+      card.appendChild(info);
+      card.appendChild(radio);
+
+      card.addEventListener('click', () => {
         state.selectedTrackId = track.id;
         renderTrackList();
       });
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          state.selectedTrackId = track.id;
+          renderTrackList();
+        }
+      });
 
-      frag.appendChild(btn);
+      frag.appendChild(card);
     });
     trackList.appendChild(frag);
   }
@@ -347,6 +421,7 @@
     }
 
     state.isSubmitting = true;
+    stopTrackPreview();
     generateCardBtn.disabled = true;
     updateSubmitButtonLabel();
 
